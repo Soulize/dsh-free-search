@@ -10,10 +10,9 @@
 # A legacy ~/.dsh/settings.yaml "free-search:" section is migrated into this
 # entry's config once at startup (see README).
 # Failed/empty engines automatically fall back to the next free engine.
-# web.searchProvider must point at this plugin's provider id (ddg); the runtime
-# also takes over when it is unset or still the shipped default
-# (deepseek-official), and only warns when another provider was chosen
-# explicitly.
+# The web entry below selects this plugin's provider (ddg). On Harness 0.3,
+# a manual install without this patch only selects ddg if the profile is
+# writable and no provider has been selected via settings or the environment.
 - insert:
     - id: web-search-free
       name: dsh-free-search

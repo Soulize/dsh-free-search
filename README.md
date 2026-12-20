@@ -96,8 +96,8 @@ dsh 默认的搜索 provider 依赖 DeepSeek 官方 API key（`DEEPSEEK_API_KEY`
 ### 安装
 
 ```sh
-git clone https://github.com/DDDMUC/dsh-free-search.git
-dsh plugin --profile web add /path/to/dsh-free-search
+git clone --branch compat/dsh-0.3.0-rc.4 https://github.com/Soulize/dsh-free-search.git
+dsh plugin --profile web add ./dsh-free-search
 ```
 
 然后重启：
@@ -108,12 +108,9 @@ dsh web
 
 #### 接管行为与验证
 
-插件加载后**自动接管搜索**：
+通过 `dsh plugin add` 或插件管理器安装时，随插件加载的 `cordis.patch.yml` 将 `web.searchProvider` 设为 `ddg`。Harness 的 `web_search` 随即使用本插件，具体引擎由插件的 `provider` 配置决定。
 
-- `web.searchProvider` 未设置，或仍是 DSH 出厂默认的官方搜索 `deepseek-official` 时，自动切换为本插件；
-- 如果（你或别的插件）已显式选择其他 provider，本插件不抢占，只在启动日志输出 WARN 与切换用的 YAML。
-
-正常安装（`dsh plugin add` / 插件管理器）时，插件自带的 **bundle patch**（`cordis.patch.yml`）还会在配置层显式写入 `searchProvider: ddg`；即使这层没生效（例如把插件作为普通依赖手工安装、或 profile patch 整体覆盖了 `web` 条目），上面的运行时兜底也会接管官方默认，不会再静默退回官方搜索。
+在 DSH 0.3.0-rc.4 中，手工加载插件且没有应用 bundle patch 时，如果设置可写、`web.searchProvider` 和环境变量 `DSH_WEB_SEARCH_PROVIDER` 均为空，插件通过宿主设置接口选用 `ddg`。已有的 provider 选择会保留。使用旧版可写服务属性的宿主仍会将未指定的 provider 或出厂默认 `deepseek-official` 切换为 `ddg`。
 
 需要显式声明、或从其他 provider 切过来时（`profiles/<profile>/cordis.patch.yml`）：
 
@@ -129,7 +126,7 @@ dsh web
 
 - `searchProvider: ddg` —— `ddg` 是**本插件注册的 provider id（固定值）**，不是"使用 DuckDuckGo 引擎"的意思；具体用哪个引擎由设置页的 `provider` 字段决定（可填 `bing`/`baidu`/`auto` 等）。
 - `fetchProvider: http` —— 官方网页抓取（web-fetch-http），请保留；漏掉会导致网页抓取失效或重复注册。
-- 想改回官方搜索：在插件管理器里停用本插件条目即可。
+- 想改回官方搜索：将 `web.searchProvider` 设为 `deepseek-official`。
 
 #### 姊妹插件：dsh-preset-workbench（预设工作台）
 
@@ -419,8 +416,8 @@ If this plugin has been helpful, a ⭐ on [GitHub](https://github.com/DDDMUC/dsh
 ### Installation
 
 ```sh
-git clone https://github.com/DDDMUC/dsh-free-search.git
-dsh plugin --profile web add /path/to/dsh-free-search
+git clone --branch compat/dsh-0.3.0-rc.4 https://github.com/Soulize/dsh-free-search.git
+dsh plugin --profile web add ./dsh-free-search
 ```
 
 Then restart:
@@ -431,12 +428,9 @@ dsh web
 
 #### Takeover behavior and verification
 
-The plugin **takes over search automatically** once loaded:
+With a normal install (`dsh plugin add` or the plugin manager), the included `cordis.patch.yml` selects `web.searchProvider: ddg`. Harness then uses this plugin for `web_search`. Its `provider` setting selects the search engine.
 
-- When `web.searchProvider` is unset, or still the shipped default `deepseek-official`, it switches to this plugin;
-- If you (or another plugin) explicitly selected a different provider, it does not steal it — it only logs a WARN with a copy-pasteable YAML snippet.
-
-With a normal install (`dsh plugin add` / plugin manager) the bundled **bundle patch** (`cordis.patch.yml`) additionally writes `searchProvider: ddg` into the config layer. Even if that layer does not apply (e.g. the plugin was added as a plain dependency, or a profile patch replaced the whole `web` entry), the runtime fallback above still takes over from the official default — search no longer silently falls back to the official provider.
+On Harness 0.3.0-rc.4, a manual install without the bundle patch selects `ddg` through the host settings API when the profile is writable and neither `web.searchProvider` nor `DSH_WEB_SEARCH_PROVIDER` is set. An existing provider selection is preserved. Older hosts with a writable service property still switch from an unset provider or the factory default `deepseek-official` to `ddg`.
 
 To declare it explicitly, or to switch over from another provider (`profiles/<profile>/cordis.patch.yml`):
 
@@ -452,7 +446,7 @@ To declare it explicitly, or to switch over from another provider (`profiles/<pr
 
 - `searchProvider: ddg` — `ddg` is this plugin's **fixed provider id**, not "use the DuckDuckGo engine". The engine is chosen by the `provider` field in the settings page (`bing` / `baidu` / `auto` / …).
 - `fetchProvider: http` — the official web-fetch provider; keep it, or page fetching breaks or double-registers.
-- To go back to official search: disable this plugin's entry in the plugin manager.
+- To use official search again, set `web.searchProvider` to `deepseek-official`.
 
 #### Sister Plugin: dsh-preset-workbench
 
