@@ -1,0 +1,28 @@
+{
+  "name": "dsh-free-search-engine-jina",
+  "version": "0.1.0",
+  "description": "Jina search engine for dsh-free-search (optional install)",
+  "type": "module",
+  "main": "./lib/jina.js",
+  "exports": {
+    ".": "./lib/jina.js"
+  },
+  "dsh": {
+    "freeSearch": "./lib/jina.js"
+  },
+  "files": [
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-free-search",
+    "jina",
+    "search"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -4,26 +4,30 @@
 # The engine is chosen from the sidebar Plugins page -> Free Search row config
 # (plugins.row.config, DSH 0.1.7-rc.1+), from the /free-search-engine command,
 # or directly via this entry's config, e.g.:
-#   provider: bing        # engine id: ddg / bing / baidu / kimi / aliyun / doubao / auto / multi / ...
+#   provider: auto        # 留空 = 自动（中国出口用 bing，其它用 parallel）；engine id: ddg / bing / baidu / kimi / aliyun / doubao / openai / gemini / claude / auto / multi / ...
+#   (openai/gemini/claude are model-based and bill per search; they run only when selected explicitly)
 #   region: cn-zh         # DuckDuckGo region
 #   bingMarket: zh-CN     # Bing market
 # A legacy ~/.dsh/settings.yaml "free-search:" section is migrated into this
 # entry's config once at startup (see README).
 # Failed/empty engines automatically fall back to the next free engine.
-# The web entry below selects this plugin's provider (ddg). On Harness 0.3,
-# a manual install without this patch only selects ddg if the profile is
-# writable and no provider has been selected via settings or the environment.
+#
+# NOTE (2026-10, issue #51): this bundle does NOT touch `web.searchProvider`.
+# The plugin takes the search provider over at runtime instead — when the field
+# is unset or still the shipped default (`deepseek-search-api` since 0.2.2-rc.2,
+# `deepseek-official` on older hosts) it points it at its own provider id (`ddg`);
+# when another provider was chosen explicitly it leaves it alone and only warns.
+#
+# A static `- id: web  config: searchProvider: ddg` used to live here. It was
+# removed because it created a dangling reference: a patch replaces the whole
+# row config, so rows that came from a *disabled* or skipped plugin left
+# `searchProvider: ddg` behind while nothing registered `ddg` — every web search
+# then failed with `configured web provider "ddg" is not registered`. Leaving the
+# base default in place means a disabled plugin degrades to the official provider
+# instead of breaking search outright.
 - insert:
     - id: web-search-free
       name: dsh-free-search
       config:
-        provider: bing
         disabledEngines: []
         bingMarket: zh-CN
-# 自动接管默认搜索：让 harness 的 web_search 直接用本插件的 provider（内部含全部引擎）
-# 注意 patch 语义是"整行替换 config"（DSH 0.1.2+）：必须保留 fetchProvider，否则
-# web-fetch-http 会被另一层重新注册，与 base bundle 的注册造成 duplicate loader entry。
-- id: web
-  config:
-    searchProvider: ddg
-    fetchProvider: http

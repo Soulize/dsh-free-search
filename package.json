@@ -1,7 +1,8 @@
 {
   "name": "dsh-free-search",
-  "version": "0.6.5",
-  "description": "Free web search for DeepSeek Harness: 18 engines (Bing/DuckDuckGo/AnySearch/SearXNG/Exa/Tavily/Keenable/Firecrawl/Parallel keyless; Perplexity/SerpBase/DeepSeek/You.com/Baidu/Kimi/Aliyun/Doubao with key) + auto smart routing + global engine enable/disable & fallback priority + multi mode (parallel top-3 merge) + multi_search cross-source tool + time filtering + platform search + web_fetch, with web settings UI.",
+  "version": "1.6.6",
+  "packageManager": "pnpm@11.21.0",
+  "description": "Free web search for DeepSeek Harness: 39 built-in engines (21 keyless + 18 keyed) plus 11 optional extension engines (webz, brave, outcrawl, tinyfish, jina, baidu, kimi, aliyun, openai, gemini, claude), with auto routing, fallback, toolbox mode, image search, web settings UI, in-plugin update migration and a standalone stdio MCP server.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -10,10 +11,17 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "lib/index.js",
-    "lib/client.js",
-    "cordis.patch.yml"
+    "lib/",
+    "cordis.patch.yml",
+    "bin/",
+    "LICENSE"
   ],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/run-assertions.mjs",
+    "test:e2e": "node tools/e2e/run.mjs",
+    "prepack": "node tools/assert-package-files.mjs"
+  },
   "keywords": [
     "deepseek-harness",
     "dsh",
@@ -28,8 +36,16 @@
     "parallel",
     "perplexity",
     "serpbase",
+    "serply",
+    "outcrawl",
+    "specstream",
+    "tapline",
+    "searchapi",
+    "serpapi",
     "search",
     "free",
+    "brave",
+    "zhipu",
     "baidu",
     "kimi",
     "moonshot",
@@ -39,9 +55,15 @@
     "auto-routing",
     "doubao",
     "volcengine",
-    "volcano"
+    "volcano",
+    "zhihu",
+    "mcp",
+    "model-context-protocol",
+    "yuanbao",
+    "tencent",
+    "wsa"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "publishConfig": {
     "access": "public"
   },
@@ -50,20 +72,18 @@
     "url": "https://github.com/DDDMUC/dsh-free-search.git"
   },
   "engines": {
-    "node": ">=20",
-    "dsh": ">=0.1.7-rc.1"
-  },
-  "dependencies": {
-    "@deepseek-ai/schemastery": "^3.20.1"
+    "node": ">=22",
+    "dsh": ">=0.2.1-rc.2"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-client-ui-commands": ">=0.1.7-rc.1 || ^0.3.0-0",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": ">=0.1.7-rc.1 || ^0.3.0-0",
-    "@deepseek-ai/dsh-client-ui-renderer": ">=0.1.7-rc.1 || ^0.3.0-0",
-    "@deepseek-ai/dsh-settings": ">=0.1.7-rc.1 || ^0.3.0-0",
-    "@deepseek-ai/dsh-tools": ">=0.1.7-rc.1 || ^0.3.0-0",
-    "@deepseek-ai/schemastery": "^3.18.4",
+    "@deepseek-ai/dsh-client-ui-commands": ">=0.1.7-rc.1 || >=0.2.0-rc.1 || >=0.2.1-rc.2 || >=0.2.2-0 || >=0.3.0-0 || >=0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": ">=0.1.7-rc.1 || >=0.2.0-rc.1 || >=0.2.1-rc.2 || >=0.2.2-0 || >=0.3.0-0 || >=0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-renderer": ">=0.1.7-rc.1 || >=0.2.0-rc.1 || >=0.2.1-rc.2 || >=0.2.2-0 || >=0.3.0-0 || >=0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": ">=0.1.7-rc.1 || >=0.2.0-rc.1 || >=0.2.1-rc.2 || >=0.2.2-0 || >=0.3.0-0 || >=0.4.0-0",
+    "@deepseek-ai/dsh-settings": ">=0.1.7-rc.1 || >=0.2.0-rc.1 || >=0.2.1-rc.2 || >=0.2.2-0 || >=0.3.0-0 || >=0.4.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.1.7-rc.1 || >=0.2.0-rc.1 || >=0.2.1-rc.2 || >=0.2.2-0 || >=0.3.0-0 || >=0.4.0-0",
+    "@deepseek-ai/schemastery": ">=3.18.4 <4",
     "react": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
@@ -90,16 +110,21 @@
     },
     "react": {
       "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-sidebar-right": {
+      "optional": true
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.1",
-    "@deepseek-ai/dsh-client-ui-commands": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-settings": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
-    "react": "19.3.1"
+    "@deepseek-ai/dsh-settings": ">=0.1.7-rc.1 || >=0.2.0-rc.1 || >=0.2.1-rc.2 || >=0.2.2-0 || >=0.3.0-0 || >=0.4.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.1.7-rc.1 || >=0.2.0-rc.1 || >=0.2.1-rc.2 || >=0.2.2-0 || >=0.3.0-0 || >=0.4.0-0",
+    "@deepseek-ai/schemastery": ">=3.18.4 <4",
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-test-renderer": "18.3.1",
+    "rollup": "^5.0.4"
   },
   "dsh": {
     "bundle": {
@@ -109,12 +134,32 @@
       "inject": [
         "@deepseek-ai/dsh-client-ui-commands",
         "@deepseek-ai/dsh-client-ui-plugin-manager",
-        "@deepseek-ai/dsh-client-ui-renderer"
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
       ],
       "platform": "web"
     },
     "engines": {
-      "dsh": ">=0.1.7-rc.1"
+      "dsh": ">=0.2.1-rc.2"
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.2.1-rc.2": "compatible",
+        "0.2.1-rc.3": "compatible",
+        "0.2.1-rc.4": "compatible",
+        "0.2.1-rc.5": "compatible",
+        "0.2.2-rc.1": "compatible",
+        "0.2.2-rc.2": "compatible",
+        "0.2.2-rc.3": "compatible",
+        "0.3.0-rc.2": "compatible",
+        "0.3.0-rc.3": "compatible",
+        "0.4.0-alpha.1": "compatible",
+        "0.4.0-rc.1": "compatible"
+      }
     }
+  },
+  "bin": {
+    "dsh-free-search-mcp": "./bin/mcp.js",
+    "dsh-free-search": "./bin/restore.js"
   }
 }

@@ -1,0 +1,28 @@
+{
+  "name": "dsh-free-search-engine-brave",
+  "version": "0.1.0",
+  "description": "Brave Search API engine for dsh-free-search (optional install)",
+  "type": "module",
+  "main": "./lib/brave.js",
+  "exports": {
+    ".": "./lib/brave.js"
+  },
+  "dsh": {
+    "freeSearch": "./lib/brave.js"
+  },
+  "files": [
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-free-search",
+    "brave",
+    "search"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22"
+  }
+}

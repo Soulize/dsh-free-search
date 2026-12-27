@@ -1,0 +1,28 @@
+{
+  "name": "dsh-free-search-engine-kimi",
+  "version": "0.1.0",
+  "description": "Kimi (Moonshot) search engine for dsh-free-search (optional install)",
+  "type": "module",
+  "main": "./lib/kimi.js",
+  "exports": {
+    ".": "./lib/kimi.js"
+  },
+  "dsh": {
+    "freeSearch": "./lib/kimi.js"
+  },
+  "files": [
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-free-search",
+    "kimi",
+    "search"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22"
+  }
+}
